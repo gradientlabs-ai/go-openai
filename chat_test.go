@@ -66,6 +66,32 @@ func TestChatRequestOmitEmpty(t *testing.T) {
 	}
 }
 
+func TestChatRequestNumberOfChoices(t *testing.T) {
+	for name, tc := range map[string]struct {
+		model    string
+		n        int
+		expected string
+	}{
+		"GPT-6.2 Sol leaves out one choice": {
+			model: openai.GPT6Dot2Sol, n: 1, expected: `{"model":"gpt-6.2-sol","messages":null}`,
+		},
+		"GPT-6.2 Sol keeps several choices": {
+			model: openai.GPT6Dot2Sol, n: 2, expected: `{"model":"gpt-6.2-sol","messages":null,"n":2}`,
+		},
+		"other models keep one choice": {
+			model: openai.GPT6Luna, n: 1, expected: `{"model":"gpt-6-luna","messages":null,"n":1}`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			data, err := json.Marshal(openai.ChatCompletionRequest{Model: tc.model, N: tc.n})
+			checks.NoError(t, err)
+			if string(data) != tc.expected {
+				t.Errorf("expected JSON to be %v but was %v", tc.expected, string(data))
+			}
+		})
+	}
+}
+
 func TestChatCompletionsWithStream(t *testing.T) {
 	config := openai.DefaultConfig("whatever")
 	config.BaseURL = "http://localhost/v1"

@@ -15,6 +15,7 @@ var (
 // Defines the models provided by OpenAI to use when generating
 // completions from OpenAI.
 const (
+	GPT6Dot2Sol           = "gpt-6.2-sol"
 	GPT6Luna              = "gpt-6-luna"
 	GPT5Dot6Luna          = "gpt-5.6-luna"
 	GPT5Dot6Sol           = "gpt-5.6-sol"
@@ -119,6 +120,7 @@ const (
 
 var disabledModelsForEndpoints = map[string]map[string]bool{
 	"/completions": {
+		GPT6Dot2Sol:          true,
 		GPT6Luna:             true,
 		GPT5Dot6Luna:         true,
 		GPT5Dot6Sol:          true,

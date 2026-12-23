@@ -274,6 +274,16 @@ type ChatCompletionRequest struct {
 	ExtraBody map[string]any `json:"extra_body,omitempty"`
 }
 
+// MarshalJSON leaves n out for GPT-6.2 Sol when it is 1, because that model rejects the parameter and returns one
+// choice without it. A larger n is still sent, so the API reports that it isn't supported.
+func (r ChatCompletionRequest) MarshalJSON() ([]byte, error) {
+	if r.Model == GPT6Dot2Sol && r.N == 1 {
+		r.N = 0
+	}
+	type request ChatCompletionRequest
+	return json.Marshal(request(r))
+}
+
 type StreamOptions struct {
 	// If set, an additional chunk will be streamed before the data: [DONE] message.
 	// The usage field on this chunk shows the token usage statistics for the entire request,
